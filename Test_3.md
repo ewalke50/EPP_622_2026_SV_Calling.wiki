@@ -1,3 +1,5 @@
+# Lab Notebook Wiki — Emily Walker
+
 Name: - Emily Walker 
 
 Server: - isaac.utk.edu
@@ -139,3 +141,27 @@ do
   samtools coverage $SAMPLE.bam > $SAMPLE.coverage.txt
 done
 ```
+### Results - CherBrave 3
+
+.bam stats report path:
+'/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.stats.txt'
+'/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.coverage.txt'
+
+| BAM Stats | Chrom-9 only | Full ref |
+| Total reads| 2172689 | 2172689 | 2172689 |
+| Reads mapped| 1947086 (89.6%) | 2170659 (99.9%) |
+| Reads unmapped | 225603 (10.4%) | 2030 (0.1%) |
+| MAPQ = 0 reads | 10973 | 2101 |
+| Non-primary alignments | 6204293 | 1255712 |
+| Supplementary alignments | 4331364 | 734111 |
+| Bases mapped (cigar) | 17.98bil | 32.05bil |
+| Mismatches | 2.22bil | 1.58bil |
+| Error rate | 12.354% | 4.922% |
+
+
+
+## Step 3: Structural Variant Calling (cutesv)
+
+### Commands
+
+Using samtools and minimap2 to index whole-genome reference, followed by minimap2 to map trimmed long reads to the full reference genome. Samtools stats and coverage generate stats for quality checking. 
