@@ -148,7 +148,8 @@ done
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.coverage.txt'
 
 | BAM Stats | Chrom-9 only | Full ref |
-| Total reads| 2172689 | 2172689 | 2172689 |
+| --- | --- | --- |
+| Total reads| 2172689 | 2172689 |
 | Reads mapped| 1947086 (89.6%) | 2170659 (99.9%) |
 | Reads unmapped | 225603 (10.4%) | 2030 (0.1%) |
 | MAPQ = 0 reads | 10973 | 2101 |
