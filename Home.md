@@ -41,6 +41,7 @@ Running fastplong to trim for quality, remove adapters, and generate QC stats wi
 ```
 cd 01_fastplong
 nano fastplong.sh
+sbatch fastplong.sh
 
 ```
 fastplong.sh slurm script:
@@ -75,4 +76,66 @@ fastplong \
   --out $BASE_DIR/01_fastplong/CherBrave3.trimmed.fq.gz \
   --html $BASE_DIR/01_fastplong/CherBrave3.trimmed.html \
   --thread 10
+```
+## Step 2: Read Mapping (minimap2)
+
+### Commands
+
+Using samtools and minimap2 to index whole-genome reference, followed by minimap2 to map trimmed long reads to the full reference genome. Samtools stats and coverage generate stats for quality checking. 
+
+```
+cd 02_minimap2
+nano minimap2.sh
+sbatch minimap2.sh
+
+```
+minimap2.sh slurm script:
+
+```bash
+#!/bin/bash
+#SBATCH --job-name minimap2
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=8
+#SBATCH -A ISAAC-UTK0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=08:00:00
+#SBATCH --mem=60G
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=ewalke50@utk.edu
+
+# Activate the conda environment
+eval "$(conda shell.bash hook)"
+conda activate svs
+
+# Base directory shortcut
+BASE_DIR="/lustre/isaac24/proj/UTK0505/ewalke50/Test_3"
+
+# Index reference
+samtools faidx $BASE_DIR/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta
+minimap2 -d $BASE_DIR/reference_genome/AppSpring_1.0.0_Hap1.Chr.mmi $BASE_DIR/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta
+
+# Run minimap2 on two sequence sets
+for FASTQ in $BASE_DIR/01_fastplong/*trimmed.fq.gz
+do
+
+  # The */ matches any text ending with a forward slash.
+  SAMPLE="${FASTQ##*/}"
+  # second, remove trimmed.fq.gz from the file name
+  SAMPLE="${SAMPLE%.trimmed.fq.gz}"
+
+  # minimap2 memory is based on index size; samtools is memory per thread
+
+  minimap2 \
+  -a -x map-hifi \
+  -t 7 \
+  $BASE_DIR/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta \
+  $FASTQ \
+  | samtools sort -@ 7 -m 6G -O BAM \
+  -o $SAMPLE.bam
+
+  samtools index $SAMPLE.bam
+  samtools stats $SAMPLE.bam > $SAMPLE.stats.txt
+  samtools coverage $SAMPLE.bam > $SAMPLE.coverage.txt
+done
 ```
