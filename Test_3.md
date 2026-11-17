@@ -141,7 +141,7 @@ do
   samtools coverage $SAMPLE.bam > $SAMPLE.coverage.txt
 done
 ```
-### Results - CherBrave 3
+### Results - CherBrave3
 
 .bam stats report path:
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.stats.txt'
@@ -159,10 +159,77 @@ done
 | Mismatches | 2.22bil | 1.58bil |
 | Error rate | 12.354% | 4.922% |
 
-
-
 ## Step 3: Structural Variant Calling (cutesv)
 
 ### Commands
 
-Using samtools and minimap2 to index whole-genome reference, followed by minimap2 to map trimmed long reads to the full reference genome. Samtools stats and coverage generate stats for quality checking. 
+Using cutesv to call structural variants on the .bam files. Generate .vcf stats with SURVIVOR.
+
+```
+cd 03_cutesv
+nano cutesv.sh
+sbatch cutesv.sh
+SURVIVOR stats AppSpring2.vcf -1 -1 -1 AppSpring2.vcf.stats.txt
+SURVIVOR stats CherBrave3.vcf -1 -1 -1 CherBrave3.vcf.stats.txt
+
+```
+cutesv.sh slurm script:
+
+```bash
+#!/bin/bash
+#SBATCH --job-name cutesv
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=8
+#SBATCH -A ISAAC-UTK0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=12:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=ewalke50@vols.utk.edu
+
+# Activate the conda environment
+eval "$(conda shell.bash hook)"
+conda activate svs
+
+# Set base directory
+BASE_DIR="/lustre/isaac24/proj/UTK0505/ewalke50/Test_3"
+
+# Run cutesv on two sequence sets
+for BAM in $BASE_DIR/02_minimap2/*bam
+do
+ # The */ matches any text ending with a forward slash.
+  SAMPLE="${BAM##*/}"
+  # second, remove .bam from the file name
+  SAMPLE="${SAMPLE%.bam}"
+
+  # We need a working directory, separate for each sample, for cutesv
+  mkdir -p ${SAMPLE}_workdir
+
+  cuteSV \
+  $BAM \
+  $BASE_DIR/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta \
+  $SAMPLE.vcf \
+  ${SAMPLE}_workdir \
+  --max_cluster_bias_INS 1000 \
+  --diff_ratio_merging_INS 0.9 \
+  --max_cluster_bias_DEL 1000 \
+  --diff_ratio_merging_DEL 0.5 \
+  --genotype \
+  --threads 8
+
+done
+```
+### Results - CherBrave3
+
+.vcf stats report path: 
+'/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/03_cutesv/CherBrave3.vcf.stats.txt'
+
+.vcf stats - mapped to whole referene
+| Length | Del | Dup | Inv | Ins | Tra | Unk | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0-50bp | 14,986 | 0 | 0 | 12,933 | 2,828 | 0 | 30,747 |
+| 50-100bp | 9,232 | 0 | 0 | 8,181 | 0 | 0 | 17,413 |
+| 100bp-1kb | 9,570 | 8 | 103 | 8,405 | 0 | 0 | 18,086 |
+| 1-10kb | 5,589 | 79 | 97 | 3,731 | 0 | 0 | 9,496 |
+| 10kb+ | 1,779 | 87 | 134 | 144 | 0 | 0 | 2,144 |
+| Total | 41,156 | 174 | 334 | 33,394 | 2,828 | 0 | 77,886 |
