@@ -14,21 +14,21 @@ Create directory structure and copy necessary files.
 
 ```bash
 # in my class directory (/lustre/isaac24/proj/UTK0505/ewalke50), make directories for Test 3 and subdirectories for file organization
-# copy reference genome and working files to main directory (Test_3)
 mkdir Test_3
 cd Test_3
 mkdir raw_data
+mkdir reference_genome
+mkdir 01_fastplong
+mkdir 02_minimap2
+mkdir 03_cutesv
+
+# copy reference genome and working files to main directory (Test_3)
 cd raw_data
 cp /lustre/isaac24/proj/UTK0505/module3_data/AppSpring2.fq.gz .
 cp /lustre/isaac24/proj/UTK0505/module3_data/CherBrave3.fq.gz .
-cd ../
-mkdir reference_genome
-cd reference_genome
+cd ../reference_genome
 cp /lustre/isaac24/proj/UTK0505/module3_data/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta .
-cd ../
-mkdir 01_fastplong
-mkdir 02_minimap 2
-mkdir 03_cutesv
+cd ..
 
 # activate conda environment (svs) from class
 conda activate svs
@@ -169,9 +169,21 @@ Using cutesv to call structural variants on the .bam files. Generate .vcf stats 
 cd 03_cutesv
 nano cutesv.sh
 sbatch cutesv.sh
+
+# generating whole vcf stats
 SURVIVOR stats AppSpring2.vcf -1 -1 -1 AppSpring2.vcf.stats.txt
 SURVIVOR stats CherBrave3.vcf -1 -1 -1 CherBrave3.vcf.stats.txt
 
+# subset chromosome 9 for CherBrave3: 
+# compress and index first
+bgzip -c CherBrave3.vcf > CherBrave3.vcf.gz
+bcftools index CherBrave3.vcf.gz
+
+# subset
+bcftools view -r AppSpring_1.0.0_Hap1_Chr09 CherBrave3.vcf.gz -Ov -o CherBrave3_chr09.vcf
+
+# generate stats for subset
+SURVIVOR stats CherBrave3_chr09.vcf -1 -1 -1 CherBrave3_chr09.vcf.stats.txt
 ```
 cutesv.sh slurm script:
 
@@ -224,6 +236,16 @@ done
 .vcf stats report path: 
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/03_cutesv/CherBrave3.vcf.stats.txt'
 
+.vcf stats - mapped to chromosome 9 only
+| Length | Del | Dup | Inv | Ins | Tra | Unk | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0-50bp | 3,892 | 0 | 3 | 3,836 | 0 | 0 | 7,731 |
+| 50-100bp | 3,110 | 0 | 4 | 3,030 | 0 | 0 | 6,144 |
+| 100bp-1kb | 5,529 | 104 | 57 | 4,115 | 0 | 0 | 9,805 |
+| 1-10kb | 2,411 | 338 | 73 | 2,712 | 0 | 0 | 5,534 |
+| 10kb+ | 666 | 87 | 67 | 61 | 0 | 0 | 881 |
+| Total | 15,608 | 529 | 204 | 13,754 | 0 | 0 | 30,125 |
+
 .vcf stats - mapped to whole referene
 | Length | Del | Dup | Inv | Ins | Tra | Unk | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -234,12 +256,12 @@ done
 | 10kb+ | 1,779 | 87 | 134 | 144 | 0 | 0 | 2,144 |
 | Total | 41,156 | 174 | 334 | 33,394 | 2,828 | 0 | 77,886 | 
 
-.vcf stats - mapped to chromosome 9 only
+.vcf stats - mapped to whole reference, subset chromosome 9
 | Length | Del | Dup | Inv | Ins | Tra | Unk | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0-50bp | 3,892 | 0 | 3 | 3,836 | 0 | 0 | 7,731 |
-| 50-100bp | 3,110 | 0 | 4 | 3,030 | 0 | 0 | 6,144 |
-| 100bp-1kb | 5,529 | 104 | 57 | 4,115 | 0 | 0 | 9,805 |
-| 1-10kb | 2,411 | 338 | 73 | 2,712 | 0 | 0 | 5,534 |
-| 10kb+ | 666 | 87 | 67 | 61 | 0 | 0 | 881 |
-| Total | 15,608 | 529 | 204 | 13,754 | 0 | 0 | 30,125 |
+| 0-50bp | 1,217 | 0 | 0 | 1,009 | 84 | 0 | 2,310 |
+| 50-100bp | 715 | 0 | 0 | 630 | 0 | 0 | 1,345 |
+| 100bp-1kb | 779 | 1 | 5 | 636 | 0 | 0 | 1,421 |
+| 1-10kb | 489 | 6 | 7 | 283 | 0 | 0 | 785 |
+| 10kb+ | 149 | 6 | 7 | 15 | 0 | 0 | 177 |
+| Total | 3,349 | 13 | 19 | 2,573 | 84 | 0 | 6,038 | 
