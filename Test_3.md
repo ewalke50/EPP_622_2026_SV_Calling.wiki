@@ -4,7 +4,7 @@ Name: - Emily Walker
 
 Server: - isaac.utk.edu
 
-Repository URL: - 
+Repository URL: - https://github.com/ewalke50/EPP_622_2026_SV_Calling/wiki/Test_3
 
 ## Setup
 
