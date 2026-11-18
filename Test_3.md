@@ -144,6 +144,7 @@ done
 ### Results - CherBrave3
 
 .bam stats report path:
+
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.stats.txt'
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/02_minimap2/CherBrave3.coverage.txt'
 
@@ -234,6 +235,7 @@ done
 ### Results - CherBrave3
 
 .vcf stats report path: 
+
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/03_cutesv/CherBrave3.vcf.stats.txt'
 '/lustre/isaac24/proj/UTK0505/ewalke50/Test_3/03_cutesv/CherBrave3_chr09.vcf.stats.txt'
 
